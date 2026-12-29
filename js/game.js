@@ -152,6 +152,7 @@
 
     _beginSector(levelData) {
       this.level = levelData;
+      this.renderer.setBoardSize(levelData.boardW || L.BOARD_W, levelData.boardH || L.BOARD_H);
       this.mode = 'playing';
       this.timeLeft = levelData.timeLimit;
       this.cableBudget = levelData.cableBudget;
@@ -270,6 +271,8 @@
         const shelters = lv.nodes.filter((n) => n.type === 'shelter' || n.type === 'hub').length;
         const badge = rec
           ? '<span class="st-badge done">DONE</span>'
+          : lv.isFinal
+          ? '<span class="st-badge next">FINAL</span>'
           : idx === firstUncleared && unlocked
           ? '<span class="st-badge next">NEXT</span>'
           : !unlocked
@@ -309,6 +312,7 @@
       $('levelsModal').classList.add('hidden');
       $('titleOverlay').classList.remove('hidden');
       this._loadPreviewScene();
+      this.renderer.setBoardSize(L.BOARD_W, L.BOARD_H);
       this._updateTitleProgress();
     }
 
@@ -404,9 +408,11 @@
       if (this.mode !== 'playing') return;
       const pt = this.renderer.screenToBoard(e.clientX, e.clientY);
 
-      // Clamp to playfield bounds
-      const x = Math.max(40, Math.min(L.BOARD_W - 40, pt.x));
-      const y = Math.max(115, Math.min(L.BOARD_H - 55, pt.y));
+      // Clamp to playfield bounds (supports expanded Level 5 board)
+      const bw = this.level.boardW || L.BOARD_W;
+      const bh = this.level.boardH || L.BOARD_H;
+      const x = Math.max(40, Math.min(bw - 40, pt.x));
+      const y = Math.max(105, Math.min(bh - 52, pt.y));
 
       const node = G.findNodeAt(x, y, this.level.nodes, 14);
       this.hoveredNodeId = node ? node.id : null;
@@ -693,9 +699,15 @@
           this._persistSave();
         }
 
-        $('endKicker').textContent = `${this.level.code} STABILIZED`;
-        $('endTitle').textContent = 'NETWORK ONLINE';
-        $('endReason').textContent = cleanBonus > 0
+        $('endKicker').textContent = this.level.isFinal
+          ? 'CAMPAIGN COMPLETE'
+          : `${this.level.code} STABILIZED`;
+        $('endTitle').textContent = this.level.isFinal
+          ? 'SECTOR SAVED'
+          : 'NETWORK ONLINE';
+        $('endReason').textContent = this.level.isFinal
+          ? 'Incredible! You linked the entire Ultimate Survival grid!'
+          : cleanBonus > 0
           ? 'Flawless safe routing! +300 clean-run bonus.'
           : 'Every shelter connected before conditions worsened.';
         const sr = $('starRow');

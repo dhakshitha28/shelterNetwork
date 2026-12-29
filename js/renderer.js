@@ -9,9 +9,11 @@
     constructor(canvas) {
       this.canvas = canvas;
       this.ctx = canvas.getContext('2d');
-      this.view = { scale: 1, offsetX: 0, offsetY: 0, w: 1100, h: 680 };
+      this.boardW = L.BOARD_W;
+      this.boardH = L.BOARD_H;
+      this.view = { scale: 1, offsetX: 0, offsetY: 0, w: L.BOARD_W, h: L.BOARD_H };
 
-      this.bgPattern = this._buildBgCanvas();
+      this.bgPattern = this._buildBgCanvas(this.boardW, this.boardH);
       this.snow = Array.from({ length: 120 }, () => ({
         x: Math.random(),
         y: Math.random(),
@@ -19,6 +21,16 @@
         s: 0.06 + Math.random() * 0.2,
         a: 0.2 + Math.random() * 0.5,
       }));
+    }
+
+    setBoardSize(bw, bh) {
+      const nw = bw || L.BOARD_W;
+      const nh = bh || L.BOARD_H;
+      if (nw === this.boardW && nh === this.boardH) return;
+      this.boardW = nw;
+      this.boardH = nh;
+      this.bgPattern = this._buildBgCanvas(nw, nh);
+      this.resize(this.view.w, this.view.h);
     }
 
     resize(w, h) {
@@ -29,11 +41,11 @@
       this.canvas.style.height = h + 'px';
       this.dpr = dpr;
 
-      const scale = Math.min(w / L.BOARD_W, h / L.BOARD_H);
+      const scale = Math.min(w / this.boardW, h / this.boardH);
       this.view = {
         scale,
-        offsetX: (w - L.BOARD_W * scale) * 0.5,
-        offsetY: (h - L.BOARD_H * scale) * 0.5,
+        offsetX: (w - this.boardW * scale) * 0.5,
+        offsetY: (h - this.boardH * scale) * 0.5,
         w,
         h,
       };
@@ -49,28 +61,30 @@
       };
     }
 
-    _buildBgCanvas() {
+    _buildBgCanvas(bw, bh) {
+      const W = bw || L.BOARD_W;
+      const H = bh || L.BOARD_H;
       const c = document.createElement('canvas');
-      c.width = L.BOARD_W;
-      c.height = L.BOARD_H;
+      c.width = W;
+      c.height = H;
       const g = c.getContext('2d');
 
       // Deep arctic dispatch base
       const grad = g.createRadialGradient(
-        L.BOARD_W * 0.5, L.BOARD_H * 0.52, 80,
-        L.BOARD_W * 0.5, L.BOARD_H * 0.52, 700
+        W * 0.5, H * 0.52, 80,
+        W * 0.5, H * 0.52, Math.max(W, H) * 0.64
       );
       grad.addColorStop(0, '#1d2b38');
       grad.addColorStop(0.65, '#131e28');
       grad.addColorStop(1, '#0c141c');
       g.fillStyle = grad;
-      g.fillRect(0, 0, L.BOARD_W, L.BOARD_H);
+      g.fillRect(0, 0, W, H);
 
       // Soft snow elevation drifts
-      for (let i = 0; i < 26; i++) {
-        const x = Math.random() * L.BOARD_W;
-        const y = Math.random() * L.BOARD_H;
-        const r = 60 + Math.random() * 140;
+      for (let i = 0; i < 30; i++) {
+        const x = Math.random() * W;
+        const y = Math.random() * H;
+        const r = 60 + Math.random() * 145;
         const rg = g.createRadialGradient(x, y, 8, x, y, r);
         rg.addColorStop(0, 'rgba(130, 168, 196, 0.06)');
         rg.addColorStop(1, 'rgba(0,0,0,0)');
@@ -84,9 +98,9 @@
       g.strokeStyle = 'rgba(140, 185, 212, 0.05)';
       g.lineWidth = 1.2;
       const hills = [
-        { x: 220, y: 260, r: 90 },
-        { x: 850, y: 440, r: 120 },
-        { x: 560, y: 310, r: 140 },
+        { x: W * 0.2, y: H * 0.38, r: 90 },
+        { x: W * 0.78, y: H * 0.64, r: 120 },
+        { x: W * 0.5, y: H * 0.46, r: 145 },
       ];
       for (const h of hills) {
         for (let k = 0; k < 4; k++) {
@@ -99,18 +113,18 @@
       // Subtle tactical grid
       g.strokeStyle = 'rgba(130, 178, 206, 0.06)';
       g.lineWidth = 1;
-      for (let x = 50; x < L.BOARD_W; x += 50) {
-        g.beginPath(); g.moveTo(x, 0); g.lineTo(x, L.BOARD_H); g.stroke();
+      for (let x = 50; x < W; x += 50) {
+        g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke();
       }
-      for (let y = 50; y < L.BOARD_H; y += 50) {
-        g.beginPath(); g.moveTo(0, y); g.lineTo(L.BOARD_W, y); g.stroke();
+      for (let y = 50; y < H; y += 50) {
+        g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke();
       }
 
       // Safe playfield boundary hint
       g.strokeStyle = 'rgba(56, 242, 194, 0.14)';
       g.lineWidth = 1.5;
       g.setLineDash([10, 10]);
-      g.strokeRect(64, 128, L.BOARD_W - 128, L.BOARD_H - 196);
+      g.strokeRect(64, 118, W - 128, H - 178);
       g.setLineDash([]);
 
       return c;
