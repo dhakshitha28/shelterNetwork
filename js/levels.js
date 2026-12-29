@@ -60,32 +60,35 @@
       ],
     },
 
-    // LEVEL 3: Relay branching, 4 shelters & tighter safe corridors
+    // LEVEL 3: Dangerous Zones (large blocked/environmental areas make direct paths unavailable!)
     {
       id: 3,
       code: 'LEVEL 3',
-      name: 'RELAY CANYON',
-      timeLimit: 72,
-      cableBudget: 1680,
-      instruction: 'Branch paths through Relay R-01 to save cable and reach every shelter.',
+      name: 'DANGEROUS ZONES',
+      timeLimit: 58,
+      cableBudget: 1740,
+      instruction: 'Direct paths are blocked! Route around radiation, vents & collapsed zones.',
       nodes: [
-        { id: 'hub', type: 'hub', name: 'ALPHA', x: 165, y: 510 },
-        { id: 'r1', type: 'relay', name: 'R-01', x: 540, y: 365 },
-        { id: 's1', type: 'shelter', icon: 'bio', name: 'BIO', x: 365, y: 200 },
-        { id: 's2', type: 'shelter', icon: 'power', name: 'SOLAR', x: 880, y: 205 },
-        { id: 's3', type: 'shelter', icon: 'home', name: 'HAB', x: 905, y: 515 },
+        { id: 'hub', type: 'hub', name: 'ALPHA', x: 160, y: 365 },
+        { id: 's1', type: 'shelter', icon: 'bio', name: 'BIO', x: 525, y: 185 },
+        { id: 's2', type: 'shelter', icon: 'power', name: 'SOLAR', x: 550, y: 540 },
+        { id: 'r1', type: 'relay', name: 'R-01', x: 705, y: 365 },
+        { id: 's3', type: 'shelter', icon: 'home', name: 'HAB', x: 930, y: 365 },
       ],
       hazards: [
-        { kind: 'rock', x: 325, y: 395, r: 52 },
-        { kind: 'toxic', x: 625, y: 215, r: 50 },
-        { kind: 'rock', x: 715, y: 445, r: 48 },
-        { kind: 'toxic', x: 525, y: 540, r: 42 },
+        { kind: 'fire', x: 335, y: 210, r: 34 },
+        { kind: 'rock', x: 380, y: 520, r: 36 },
+        { kind: 'fire', x: 575, y: 365, r: 32 },
       ],
-      zones: [],
+      zones: [
+        { kind: 'danger', x: 375, y: 365, rx: 92, ry: 68, rot: 0, label: 'RADIATION' },
+        { kind: 'blocked', x: 745, y: 215, rx: 86, ry: 48, rot: 0.16, label: 'COLLAPSED' },
+        { kind: 'acid', x: 775, y: 518, rx: 84, ry: 48, rot: -0.14, label: 'ACID ZONE' },
+        { kind: 'ice', x: 820, y: 365, rx: 56, ry: 38, rot: 0 },
+      ],
       movers: [],
       caches: [
-        { id: 'c1', x: 420, y: 515, bonusType: 'cable', amount: 160 },
-        { id: 'c2', x: 785, y: 335, bonusType: 'time', amount: 8 },
+        { id: 'c1', x: 555, y: 452, bonusType: 'time', amount: 8 },
       ],
     },
 

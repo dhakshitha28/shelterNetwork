@@ -26,16 +26,22 @@
     };
   }
 
+  function isInEllipse(x, y, z, pad) {
+    const dx = x - z.x;
+    const dy = y - z.y;
+    const c = Math.cos(-z.rot);
+    const s = Math.sin(-z.rot);
+    const lx = dx * c - dy * s;
+    const ly = dx * s + dy * c;
+    const rx = z.rx + (pad || 0);
+    const ry = z.ry + (pad || 0);
+    return (lx * lx) / (rx * rx) + (ly * ly) / (ry * ry) <= 1;
+  }
+
   function isInIceZone(x, y, zones) {
     for (const z of zones) {
       if (z.kind !== 'ice') continue;
-      const dx = x - z.x;
-      const dy = y - z.y;
-      const c = Math.cos(-z.rot);
-      const s = Math.sin(-z.rot);
-      const lx = dx * c - dy * s;
-      const ly = dx * s + dy * c;
-      if ((lx * lx) / (z.rx * z.rx) + (ly * ly) / (z.ry * z.ry) <= 1) return true;
+      if (isInEllipse(x, y, z, 0)) return true;
     }
     return false;
   }
@@ -68,6 +74,19 @@
         return { hit: true, near: true, kind: m.kind, x: pos.x, y: pos.y };
       }
       if (d < m.r + pad + 24) near = true;
+    }
+
+    // Elliptical environmental danger / blocked zones (sample start, mid, end)
+    if (level.zones) {
+      const mx = (ax + bx) * 0.5;
+      const my = (ay + by) * 0.5;
+      for (const z of level.zones) {
+        if (z.kind === 'ice') continue;
+        if (isInEllipse(ax, ay, z, pad) || isInEllipse(mx, my, z, pad) || isInEllipse(bx, by, z, pad)) {
+          return { hit: true, near: true, kind: z.kind, x: mx, y: my };
+        }
+        if (isInEllipse(mx, my, z, pad + 18)) near = true;
+      }
     }
 
     return { hit: false, near };
@@ -175,6 +194,7 @@
     dist,
     distPointToSeg,
     getMoverPos,
+    isInEllipse,
     isInIceZone,
     segmentCost,
     checkSegmentSafety,

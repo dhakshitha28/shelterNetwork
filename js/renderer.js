@@ -135,9 +135,10 @@
       // 1. Pre-baked topographic map background
       ctx.drawImage(this.bgPattern, 0, 0);
 
-      // 2. Thin Ice Zones (1.5x path cost)
+      // 2. Terrain & Environmental Zones (Thin Ice, Radiation, Blocked/Collapsed Areas)
       for (const z of state.level.zones) {
-        this._drawIceZone(ctx, z);
+        if (z.kind === 'ice') this._drawIceZone(ctx, z);
+        else this._drawDangerZone(ctx, z, state.time);
       }
 
       // 3. Mover patrol tracks (clear sightlines!)
@@ -260,6 +261,68 @@
       ctx.restore();
     }
 
+    _drawDangerZone(ctx, z, time) {
+      ctx.save();
+      ctx.translate(z.x, z.y);
+      ctx.rotate(z.rot || 0);
+
+      const isBlocked = z.kind === 'blocked';
+      const isAcid = z.kind === 'acid';
+      const pulse = 0.88 + Math.sin(time * 2.6 + z.x * 0.02) * 0.12;
+
+      // Filled zone interior
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(0, 0, z.rx, z.ry, 0, 0, Math.PI * 2);
+      ctx.fillStyle = isBlocked
+        ? 'rgba(42, 46, 54, 0.86)'
+        : isAcid
+        ? `rgba(145, 210, 52, ${0.22 * pulse})`
+        : `rgba(235, 58, 72, ${0.24 * pulse})`;
+      ctx.fill();
+
+      // Diagonal hazard hatch stripes clipped cleanly inside ellipse
+      ctx.clip();
+      ctx.strokeStyle = isBlocked
+        ? 'rgba(255, 170, 59, 0.22)'
+        : isAcid
+        ? 'rgba(165, 235, 72, 0.18)'
+        : 'rgba(255, 86, 98, 0.18)';
+      ctx.lineWidth = isBlocked ? 6 : 4;
+      const span = z.rx + z.ry + 40;
+      for (let d = -span; d < span; d += 22) {
+        ctx.beginPath();
+        ctx.moveTo(d, -span);
+        ctx.lineTo(d + span, span);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Pulsing border
+      ctx.strokeStyle = isBlocked
+        ? 'rgba(255, 170, 59, 0.72)'
+        : isAcid
+        ? 'rgba(165, 235, 72, 0.75)'
+        : `rgba(255, 77, 90, ${0.65 + pulse * 0.25})`;
+      ctx.lineWidth = 2.4;
+      ctx.setLineDash(isBlocked ? [10, 6] : [7, 7]);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, z.rx, z.ry, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Un-rotated clear label
+      ctx.rotate(-(z.rot || 0));
+      ctx.font = 'bold 10px "Cascadia Code", Consolas, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = isBlocked ? '#ffd08a' : isAcid ? '#d7ff99' : '#ffb8bf';
+      ctx.fillText(z.label || (isBlocked ? 'PATH BLOCKED' : isAcid ? 'ACID ZONE' : 'DANGER ZONE'), 0, 0);
+      ctx.textBaseline = 'alphabetic';
+
+      ctx.restore();
+    }
+
     _drawStaticHazard(ctx, h, time) {
       ctx.save();
       ctx.translate(h.x, h.y);
@@ -300,6 +363,39 @@
         ctx.textAlign = 'center';
         ctx.fillStyle = 'rgba(215, 232, 242, 0.55)';
         ctx.fillText('RIDGE', 0, h.r - 10);
+      } else if (h.kind === 'fire') {
+        // Geothermal / Fire vent hazard
+        const flick = 0.88 + Math.sin(time * 9 + h.x) * 0.12;
+        const g = ctx.createRadialGradient(0, 0, 3, 0, 0, h.r * 1.25);
+        g.addColorStop(0, 'rgba(255, 195, 72, 0.72)');
+        g.addColorStop(0.5, 'rgba(255, 92, 38, 0.45)');
+        g.addColorStop(1, 'rgba(255, 60, 20, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(0, 0, h.r * 1.25 * flick, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#331d16';
+        ctx.strokeStyle = '#ff8838';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(0, 0, h.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#ff6b2b';
+        ctx.beginPath();
+        ctx.arc(0, 0, h.r * 0.56 * flick, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffe27a';
+        ctx.beginPath();
+        ctx.arc(Math.sin(time * 11) * 2, Math.cos(time * 9) * 2, h.r * 0.28 * flick, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.font = 'bold 8.5px "Cascadia Code", Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(255, 224, 175, 0.85)';
+        ctx.fillText('VENT', 0, h.r - 8);
       } else {
         // Toxic / Radiation cloud
         const pulse = 0.94 + Math.sin(time * 2.8 + h.x) * 0.06;

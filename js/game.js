@@ -580,15 +580,16 @@
       this.hazardFlash = 0.78;
       this.shakeMag = 9;
 
-      this._spawnBurst(x, y, '#ff4d5a', 20);
-      this._spawnFloat(x, y - 16, `-${penalty}s ${kind === 'rock' ? 'BLOCKED' : 'HAZARD'}!`, '#ff6b78');
-      this._showToast(
-        kind === 'rock'
-          ? 'Ridge collision! Route around obstacles (-3s)'
-          : 'Hazard strike! Safe path severed (-3s)',
-        'danger',
-        2.3
-      );
+      const msgMap = {
+        rock: 'Ridge collision! Route around obstacles (-3s)',
+        blocked: 'Path unavailable! Collapsed zone blocks direct route (-3s)',
+        fire: 'Geothermal vent! Reroute away from heat (-3s)',
+        acid: 'Acid danger zone! Path dissolved (-3s)',
+        danger: 'Radiation zone! Find a safe detour (-3s)',
+      };
+      this._spawnBurst(x, y, kind === 'acid' ? '#a5eb48' : kind === 'fire' ? '#ff9933' : '#ff4d5a', 20);
+      this._spawnFloat(x, y - 16, `-${penalty}s ${kind === 'blocked' ? 'BLOCKED' : kind === 'fire' ? 'VENT' : kind === 'acid' ? 'ACID' : kind === 'rock' ? 'BLOCKED' : 'DANGER'}!`, '#ff6b78');
+      this._showToast(msgMap[kind] || 'Hazard strike! Safe path severed (-3s)', 'danger', 2.4);
 
       if (this.timeLeft <= 0) {
         this._finishSector(false);
