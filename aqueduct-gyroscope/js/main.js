@@ -1,13 +1,15 @@
-/* Delta Aqueduct Gyroscope - Phase 1: Project Setup & Canvas Engine */
+/* Delta Aqueduct Gyroscope - Phase 2: Main Loop & Environment Render */
 (function (global) {
   'use strict';
 
-  const WORLD_W = 1200;
-  const WORLD_H = 720;
+  const Env = global.DAG.Environment;
+  const WORLD_W = Env.WORLD_W;
+  const WORLD_H = Env.WORLD_H;
 
   const state = {
     time: 0,
     dpr: 1,
+    platforms: Env.createDefaultPlatforms(),
     view: { width: WORLD_W, height: WORLD_H, scale: 1, offsetX: 0, offsetY: 0 },
   };
 
@@ -41,66 +43,20 @@
     ctx.save();
     ctx.scale(state.dpr, state.dpr);
 
-    // Outer viewport background
+    // Outer viewport backdrop
     ctx.fillStyle = '#07131a';
     ctx.fillRect(0, 0, width, height);
 
-    // Enter scaled virtual world space (1200 x 720)
+    // Scaled virtual world space (1200 x 720)
     ctx.save();
     ctx.translate(offsetX, offsetY);
     ctx.scale(scale, scale);
 
-    // Base slate playfield
-    const bg = ctx.createRadialGradient(
-      WORLD_W * 0.5, WORLD_H * 0.5, 60,
-      WORLD_W * 0.5, WORLD_H * 0.5, 760
-    );
-    bg.addColorStop(0, '#102b36');
-    bg.addColorStop(1, '#081820');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, WORLD_W, WORLD_H);
-
-    // Subtle engineering reference grid
-    ctx.strokeStyle = 'rgba(56, 232, 242, 0.08)';
-    ctx.lineWidth = 1;
-    for (let x = 60; x < WORLD_W; x += 60) {
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, WORLD_H);
-      ctx.stroke();
-    }
-    for (let y = 60; y < WORLD_H; y += 60) {
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(WORLD_W, y);
-      ctx.stroke();
-    }
-
-    // Playfield boundary frame
-    ctx.strokeStyle = 'rgba(56, 232, 242, 0.35)';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(24, 24, WORLD_W - 48, WORLD_H - 48);
-
-    // Animated center calibration pulse to prove the loop is live
-    const pulse = 0.5 + 0.5 * Math.sin(state.time * 2.4);
-    ctx.strokeStyle = `rgba(217, 164, 65, ${0.35 + pulse * 0.35})`;
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.arc(WORLD_W * 0.5, WORLD_H * 0.5, 78 + pulse * 10, 0, Math.PI * 2);
-    ctx.stroke();
-
-    ctx.fillStyle = '#f0ca72';
-    ctx.font = 'bold 26px "Segoe UI", system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('DELTA AQUEDUCT GYROSCOPE', WORLD_W * 0.5, WORLD_H * 0.5 - 8);
-
-    ctx.fillStyle = '#8cb0bd';
-    ctx.font = '14px "Cascadia Code", Consolas, monospace';
-    ctx.fillText(
-      `Canvas ${WORLD_W}×${WORLD_H} • DPR ${state.dpr.toFixed(1)} • Running`,
-      WORLD_W * 0.5,
-      WORLD_H * 0.5 + 22
-    );
+    // Phase 2 environment layers
+    Env.drawBackground(ctx);
+    Env.drawCanals(ctx, state.time);
+    Env.drawPlatforms(ctx, state.platforms);
+    Env.drawBoundaries(ctx);
 
     ctx.restore();
     ctx.restore();
@@ -120,5 +76,7 @@
   resizeCanvas();
   requestAnimationFrame(gameLoop);
 
-  global.DAG = { WORLD_W, WORLD_H, state, canvas, ctx };
+  global.DAG.state = state;
+  global.DAG.canvas = canvas;
+  global.DAG.ctx = ctx;
 })(window);
