@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Shelter Network — Survival Path Puzzle</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="gameCanvas" aria-label="Shelter Network survival puzzle canvas"></canvas>
+
+    <!-- Atmospheric low-timer / hazard edge vignettes -->
+    <div id="urgentVignette" class="screen-vignette"></div>
+    <div id="hazardVignette" class="screen-vignette"></div>
+
+    <!-- TITLE SCREEN (floats over live animated canvas) -->
+    <div id="titleOverlay" class="overlay title-overlay">
+      <div class="title-card">
+        <div class="title-badge">EMERGENCY DISPATCH // SECTOR GRID</div>
+        <h1 class="game-title">SHELTER<br /><span>NETWORK</span></h1>
+        <p class="game-tagline">Draw safe paths between every shelter before the survival timer hits zero.</p>
+
+        <div class="title-actions">
+          <button id="playBtn" type="button" class="primary-btn">PLAY</button>
+          <button id="levelsBtn" type="button" class="ghost-btn">SECTORS</button>
+        </div>
+
+        <div class="how-strip">
+          <span><b>DRAG</b> from a lit shelter to draw a safe path</span>
+          <span><b>AVOID</b> toxic clouds, ruins &amp; storm cells</span>
+          <span><b>RMB</b> or <b>UNDO</b> to remove a path</span>
+        </div>
+
+        <div id="titleProgress" class="title-progress"></div>
+      </div>
+    </div>
+
+    <!-- ACTIVE HUD -->
+    <div id="hud" class="hud hidden">
+      <!-- Top-Left: Sector info & Shelters Counter -->
+      <div class="hud-panel sector-panel">
+        <div class="sector-kicker" id="sectorCode">SECTOR 01</div>
+        <div class="sector-name" id="sectorName">FIRST LIGHT</div>
+        <div class="shelter-progress">
+          <i class="dot-online"></i>
+          <b id="shelterCount">0 / 2</b>
+          <span>LINKED</span>
+        </div>
+        <div class="score-row">
+          <span>SCORE</span>
+          <b id="scoreVal">0</b>
+        </div>
+      </div>
+
+      <!-- Top-Center: PROMINENT SURVIVAL TIMER -->
+      <div class="hud-panel timer-panel" id="timerPanel">
+        <div class="timer-top">
+          <span class="timer-label">SURVIVAL TIMER</span>
+          <span class="timer-penalty hidden" id="timerPenalty">-3s</span>
+        </div>
+        <div class="timer-digits" id="timerDigits">01:00</div>
+        <div class="timer-bar-track">
+          <div class="timer-bar-fill" id="timerBar"></div>
+        </div>
+      </div>
+
+      <!-- Top-Right: Cable Budget & Controls -->
+      <div class="hud-panel budget-panel">
+        <div class="budget-row">
+          <span class="budget-label">SAFE PATH</span>
+          <span class="budget-val" id="cableText">0 / 850m</span>
+        </div>
+        <div class="budget-track">
+          <div class="budget-fill" id="cableBar"></div>
+        </div>
+        <div class="hud-actions">
+          <button id="undoBtn" type="button" class="tool-btn" title="Undo last path (Z)">↶</button>
+          <button id="clearBtn" type="button" class="tool-btn" title="Clear all paths (C)">✕</button>
+          <button id="restartHudBtn" type="button" class="tool-btn" title="Restart Sector (R)">↻</button>
+          <button id="sectorsHudBtn" type="button" class="tool-btn" title="Level Selection">☰</button>
+          <button id="muteBtn" type="button" class="tool-btn" title="Toggle Sound (M)">🔊</button>
+          <button id="pauseBtn" type="button" class="tool-btn" title="Pause (Esc)">⏸</button>
+        </div>
+      </div>
+
+      <!-- Bottom subtle status pill -->
+      <div id="statusToast" class="status-toast hidden"></div>
+
+      <!-- Bottom compact legend -->
+      <div class="bottom-legend">
+        <span><i class="leg hub"></i> Core Hub</span>
+        <span><i class="leg shelter"></i> Outpost</span>
+        <span><i class="leg relay"></i> Relay</span>
+        <span><i class="leg cache"></i> +Time / +Path</span>
+        <span><i class="leg hazard"></i> Hazard (-3s)</span>
+        <span><i class="leg ice"></i> Thin Ice (1.5×)</span>
+      </div>
+    </div>
+
+    <!-- SECTOR SELECT MODAL -->
+    <div id="levelsModal" class="overlay modal-overlay hidden" role="dialog" aria-label="Select Sector">
+      <div class="modal-card wide">
+        <div class="modal-head">
+          <div>
+            <div class="modal-kicker">EMERGENCY GRID ARCHIVE</div>
+            <h2>SELECT SECTOR</h2>
+          </div>
+          <button id="closeLevelsBtn" type="button" class="close-btn" aria-label="Close">✕</button>
+        </div>
+        <div id="sectorGrid" class="sector-grid"></div>
+        <div class="modal-actions">
+          <button id="endlessBtn" type="button" class="primary-btn">🎲 PROCEDURAL SECTOR</button>
+          <button id="unlockAllBtn" type="button" class="ghost-btn">UNLOCK ALL</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAUSE MODAL -->
+    <div id="pauseModal" class="overlay modal-overlay hidden" role="dialog" aria-label="Paused">
+      <div class="modal-card narrow">
+        <div class="modal-kicker">DISPATCH HOLD</div>
+        <h2>PAUSED</h2>
+        <div class="modal-actions vertical">
+          <button id="resumeBtn" type="button" class="primary-btn">RESUME</button>
+          <button id="restartPauseBtn" type="button" class="ghost-btn">RESTART SECTOR</button>
+          <button id="menuPauseBtn" type="button" class="ghost-btn">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTOR CLEAR / TIME UP MODAL -->
+    <div id="endModal" class="overlay modal-overlay hidden" role="dialog" aria-label="Sector Summary">
+      <div class="modal-card narrow">
+        <div id="endKicker" class="modal-kicker">NETWORK STABILIZED</div>
+        <h2 id="endTitle">SECTOR SAVED</h2>
+        <div id="starRow" class="star-row hidden"></div>
+        <p id="endReason" class="modal-note">All shelters connected before whiteout.</p>
+        <div id="endStats" class="stats-grid"></div>
+        <div class="modal-actions">
+          <button id="endPrimaryBtn" type="button" class="primary-btn">NEXT SECTOR</button>
+          <button id="endRetryBtn" type="button" class="ghost-btn">RETRY</button>
+          <button id="endMenuBtn" type="button" class="ghost-btn">SECTORS</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/levels.js"></script>
+  <script src="js/geometry.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
