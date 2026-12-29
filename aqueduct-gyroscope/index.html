@@ -9,10 +9,89 @@
 <body>
   <div id="game-shell">
     <canvas id="gameCanvas" aria-label="Delta Aqueduct Gyroscope game canvas"></canvas>
-    <div id="phase-badge">PHASE 2 READY • AQUEDUCT ENVIRONMENT</div>
+
+    <!-- MAIN MENU OVERLAY (floats cleanly over live animated aqueduct canvas) -->
+    <div id="mainMenu" class="overlay menu-overlay">
+      <div class="menu-card">
+        <div class="menu-badge">BRAIDED DELTA // STABILIZER UNIT</div>
+        <h1 class="menu-title">DELTA AQUEDUCT<br /><span>GYROSCOPE</span></h1>
+        <p class="menu-tagline">Balance tilted aqueduct platforms against external jolts, shifting barrier phases, and silted floodgates.</p>
+
+        <div class="menu-actions">
+          <button id="playBtn" type="button" class="btn-primary">▶ PLAY</button>
+          <button id="levelSelectBtn" type="button" class="btn-ghost">LEVELS</button>
+          <button id="instructionsBtn" type="button" class="btn-ghost">INSTRUCTIONS</button>
+        </div>
+
+        <div class="menu-selected" id="selectedLevelLabel">SELECTED: LEVEL 1 • SINGLE BASIN LOCK</div>
+      </div>
+    </div>
+
+    <!-- LEVEL SELECTION MODAL -->
+    <div id="levelModal" class="overlay modal-overlay hidden" role="dialog" aria-label="Level Selection">
+      <div class="modal-card">
+        <div class="modal-head">
+          <div>
+            <div class="modal-kicker">AQUEDUCT SECTORS</div>
+            <h2>SELECT LEVEL</h2>
+          </div>
+          <button id="closeLevelBtn" type="button" class="close-btn" aria-label="Close">✕</button>
+        </div>
+
+        <div class="level-grid">
+          <button type="button" class="level-card active" data-level="1">
+            <span class="lc-num">LEVEL 1</span>
+            <strong class="lc-title">Single Basin Lock</strong>
+            <span class="lc-desc">One central stabilization platform, gentle jolts, and introductory floodgate lock.</span>
+            <span class="lc-meta">1 PLATFORM • 60s</span>
+          </button>
+
+          <button type="button" class="level-card" data-level="2">
+            <span class="lc-num">LEVEL 2</span>
+            <strong class="lc-title">Split Aqueduct Lanes</strong>
+            <span class="lc-desc">Dual platforms across split braided lanes with stronger jolts and moving hazards.</span>
+            <span class="lc-meta">2 PLATFORMS • 75s</span>
+          </button>
+        </div>
+
+        <div class="modal-actions">
+          <button id="startSelectedBtn" type="button" class="btn-primary">▶ LAUNCH SELECTED</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- INSTRUCTIONS MODAL -->
+    <div id="instructionsModal" class="overlay modal-overlay hidden" role="dialog" aria-label="Game Instructions">
+      <div class="modal-card">
+        <div class="modal-head">
+          <div>
+            <div class="modal-kicker">OPERATOR BRIEFING</div>
+            <h2>INSTRUCTIONS</h2>
+          </div>
+          <button id="closeInstructionsBtn" type="button" class="close-btn" aria-label="Close">✕</button>
+        </div>
+
+        <ul class="instruction-list">
+          <li><strong>Rotate the Gyroscope:</strong> Use <kbd>A</kbd>/<kbd>D</kbd> or <kbd>←</kbd>/<kbd>→</kbd> keys (or drag with the mouse) to align the gimbal rings.</li>
+          <li><strong>Counter Platform Tilt:</strong> External water jolts knock the deck off balance — steer the gyroscope smoothly to keep it level.</li>
+          <li><strong>Barrier Phase System:</strong> Watch automatic <strong>Red</strong>, <strong>Amber</strong>, and <strong>Cyan</strong> phases and adapt before pressure surges.</li>
+          <li><strong>Avoid Silted Floodgates:</strong> Collisions with floodgate locks and moving hazards drain your Stability Meter.</li>
+          <li><strong>Complete Both Levels:</strong> Maintain stability until the countdown completes in Level 1 and Level 2!</li>
+        </ul>
+
+        <div class="modal-actions">
+          <button id="gotItBtn" type="button" class="btn-primary">GOT IT</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Temporary Phase 3 top-right menu button while previewing arena -->
+    <button id="backToMenuBtn" type="button" class="corner-menu-btn hidden">☰ MENU</button>
+    <div id="phase-badge">PHASE 3 READY • MAIN MENU &amp; UI</div>
   </div>
 
   <script src="js/environment.js"></script>
+  <script src="js/ui.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>
