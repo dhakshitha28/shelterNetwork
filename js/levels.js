@@ -32,28 +32,31 @@
       caches: [],
     },
 
-    // LEVEL 2: Dangerous toxic zones & branching to 3 shelters
+    // LEVEL 2: Multiple shelter connections (4 shelters, 5 static obstacles, limited timer, tighter corridors)
     {
       id: 2,
       code: 'LEVEL 2',
-      name: 'TOXIC OUTSKIRTS',
-      timeLimit: 65,
-      cableBudget: 1260,
-      instruction: 'Connect both outposts while avoiding toxic clouds and ridges.',
+      name: 'NARROW CORRIDOR',
+      timeLimit: 48,
+      cableBudget: 1460,
+      instruction: 'Limited time! Connect all 3 outposts cleanly through narrow gaps.',
       nodes: [
-        { id: 'hub', type: 'hub', name: 'ALPHA', x: 185, y: 365 },
-        { id: 's1', type: 'shelter', icon: 'med', name: 'MED', x: 560, y: 215 },
-        { id: 's2', type: 'shelter', icon: 'bio', name: 'BIO', x: 890, y: 445 },
+        { id: 'hub', type: 'hub', name: 'ALPHA', x: 175, y: 365 },
+        { id: 's1', type: 'shelter', icon: 'med', name: 'MED', x: 495, y: 195 },
+        { id: 's2', type: 'shelter', icon: 'hydro', name: 'HYDRO', x: 515, y: 535 },
+        { id: 's3', type: 'shelter', icon: 'bio', name: 'BIO', x: 905, y: 365 },
       ],
       hazards: [
-        { kind: 'rock', x: 375, y: 325, r: 50 },
-        { kind: 'toxic', x: 575, y: 410, r: 58 },
-        { kind: 'toxic', x: 765, y: 255, r: 48 },
+        { kind: 'rock', x: 325, y: 290, r: 42 },
+        { kind: 'rock', x: 345, y: 455, r: 42 },
+        { kind: 'toxic', x: 525, y: 365, r: 52 },
+        { kind: 'rock', x: 710, y: 265, r: 44 },
+        { kind: 'toxic', x: 720, y: 465, r: 44 },
       ],
       zones: [],
       movers: [],
       caches: [
-        { id: 'c1', x: 390, y: 500, bonusType: 'time', amount: 8 },
+        { id: 'c1', x: 655, y: 365, bonusType: 'time', amount: 6 },
       ],
     },
 
