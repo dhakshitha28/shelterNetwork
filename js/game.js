@@ -586,9 +586,13 @@
         fire: 'Geothermal vent! Reroute away from heat (-3s)',
         acid: 'Acid danger zone! Path dissolved (-3s)',
         danger: 'Radiation zone! Find a safe detour (-3s)',
+        barrier: 'Moving barrier impact! Time your draw carefully (-3s)',
+        zone_mover: 'Moving danger zone! Wait for a safe opening (-3s)',
+        storm: 'Storm cell hit! Slip through after it passes (-3s)',
+        drone: 'Patrol drone hit! Wait for clear corridor (-3s)',
       };
-      this._spawnBurst(x, y, kind === 'acid' ? '#a5eb48' : kind === 'fire' ? '#ff9933' : '#ff4d5a', 20);
-      this._spawnFloat(x, y - 16, `-${penalty}s ${kind === 'blocked' ? 'BLOCKED' : kind === 'fire' ? 'VENT' : kind === 'acid' ? 'ACID' : kind === 'rock' ? 'BLOCKED' : 'DANGER'}!`, '#ff6b78');
+      this._spawnBurst(x, y, kind === 'acid' ? '#a5eb48' : kind === 'fire' || kind === 'barrier' ? '#ff9933' : '#ff4d5a', 20);
+      this._spawnFloat(x, y - 16, `-${penalty}s ${kind === 'blocked' ? 'BLOCKED' : kind === 'fire' ? 'VENT' : kind === 'acid' ? 'ACID' : kind === 'rock' ? 'BLOCKED' : kind === 'barrier' ? 'BARRIER' : 'DANGER'}!`, '#ff6b78');
       this._showToast(msgMap[kind] || 'Hazard strike! Safe path severed (-3s)', 'danger', 2.4);
 
       if (this.timeLeft <= 0) {

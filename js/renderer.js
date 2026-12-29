@@ -482,6 +482,62 @@
         ctx.beginPath();
         ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
         ctx.fill();
+      } else if (m.kind === 'barrier') {
+        // Heavy moving obstacle block with hazard chevrons
+        const s = m.r * 1.48;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(-s / 2, -s / 2, s, s);
+        ctx.fillStyle = '#363f4a';
+        ctx.fill();
+        ctx.clip();
+        ctx.strokeStyle = 'rgba(255, 170, 59, 0.45)';
+        ctx.lineWidth = 6;
+        for (let d = -s; d < s * 1.5; d += 14) {
+          ctx.beginPath();
+          ctx.moveTo(d, -s);
+          ctx.lineTo(d + s, s);
+          ctx.stroke();
+        }
+        ctx.restore();
+        ctx.strokeStyle = '#ffaa3b';
+        ctx.lineWidth = 2.4;
+        ctx.strokeRect(-s / 2, -s / 2, s, s);
+        ctx.fillStyle = '#ff6b78';
+        ctx.beginPath();
+        ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (m.kind === 'zone_mover') {
+        // Moving circular danger zone with hatch stripes & pulsing ring
+        const pulse = 0.9 + Math.sin(time * 4 + m.phase * 6) * 0.1;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(0, 0, m.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(235, 56, 74, ${0.28 * pulse})`;
+        ctx.fill();
+        ctx.clip();
+        ctx.strokeStyle = 'rgba(255, 92, 108, 0.28)';
+        ctx.lineWidth = 4;
+        for (let d = -m.r * 2; d < m.r * 2; d += 12) {
+          ctx.beginPath();
+          ctx.moveTo(d, -m.r);
+          ctx.lineTo(d + m.r, m.r);
+          ctx.stroke();
+        }
+        ctx.restore();
+        ctx.strokeStyle = '#ff5464';
+        ctx.lineWidth = 2.4;
+        ctx.setLineDash([6, 5]);
+        ctx.beginPath();
+        ctx.arc(0, 0, m.r, time * 0.9, time * 0.9 + Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.font = 'bold 8px "Cascadia Code", Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#ffd2d7';
+        ctx.fillText('DANGER', 0, 0);
+        ctx.textBaseline = 'alphabetic';
       } else {
         // Patrol drone
         ctx.strokeStyle = '#ff5464';

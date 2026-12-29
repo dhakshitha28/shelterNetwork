@@ -92,33 +92,36 @@
       ],
     },
 
-    // LEVEL 4: Moving blizzard storms & timing (5 shelters)
+    // LEVEL 4: Moving Hazards (moving barriers + moving danger zones + 5 simultaneous target shelters + increased time)
     {
       id: 4,
       code: 'LEVEL 4',
-      name: 'MOVING STORM',
-      timeLimit: 78,
-      cableBudget: 1900,
-      instruction: 'Time your path carefully to slip past moving storm cells!',
+      name: 'MOVING HAZARDS',
+      timeLimit: 95,
+      cableBudget: 2360,
+      instruction: 'Watch the patrol tracks! Time your paths past moving barriers & danger zones.',
       nodes: [
         { id: 'hub', type: 'hub', name: 'ALPHA', x: 550, y: 365 },
-        { id: 's1', type: 'shelter', icon: 'med', name: 'MED', x: 190, y: 220 },
-        { id: 's2', type: 'shelter', icon: 'hydro', name: 'HYDRO', x: 195, y: 520 },
-        { id: 's3', type: 'shelter', icon: 'bio', name: 'BIO', x: 905, y: 220 },
-        { id: 's4', type: 'shelter', icon: 'comms', name: 'COMMS', x: 905, y: 520 },
+        { id: 's1', type: 'shelter', icon: 'med', name: 'MED', x: 175, y: 200 },
+        { id: 's2', type: 'shelter', icon: 'hydro', name: 'HYDRO', x: 175, y: 535 },
+        { id: 's3', type: 'shelter', icon: 'bio', name: 'BIO', x: 925, y: 200 },
+        { id: 's4', type: 'shelter', icon: 'power', name: 'SOLAR', x: 925, y: 365 },
+        { id: 's5', type: 'shelter', icon: 'comms', name: 'COMMS', x: 925, y: 535 },
       ],
       hazards: [
-        { kind: 'rock', x: 380, y: 370, r: 48 },
-        { kind: 'rock', x: 720, y: 370, r: 48 },
-        { kind: 'toxic', x: 550, y: 185, r: 44 },
+        { kind: 'rock', x: 695, y: 365, r: 34 },
       ],
       zones: [],
       movers: [
-        { kind: 'storm', x1: 308, y1: 190, x2: 308, y2: 545, r: 32, speed: 0.34, phase: 0 },
-        { kind: 'storm', x1: 792, y1: 545, x2: 792, y2: 190, r: 32, speed: 0.34, phase: 0.5 },
+        { kind: 'zone_mover', x1: 295, y1: 190, x2: 295, y2: 540, r: 36, speed: 0.30, phase: 0.0 },
+        { kind: 'zone_mover', x1: 805, y1: 540, x2: 805, y2: 190, r: 36, speed: 0.30, phase: 0.5 },
+        { kind: 'barrier', x1: 410, y1: 245, x2: 690, y2: 245, r: 26, speed: 0.42, phase: 0.2 },
+        { kind: 'barrier', x1: 690, y1: 485, x2: 410, y2: 485, r: 26, speed: 0.42, phase: 0.7 },
+        { kind: 'storm', x1: 350, y1: 365, x2: 448, y2: 365, r: 24, speed: 0.48, phase: 0.35 },
       ],
       caches: [
-        { id: 'c1', x: 550, y: 540, bonusType: 'time', amount: 10 },
+        { id: 'c1', x: 550, y: 175, bonusType: 'time', amount: 8 },
+        { id: 'c2', x: 550, y: 555, bonusType: 'time', amount: 8 },
       ],
     },
 
