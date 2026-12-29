@@ -406,6 +406,17 @@
         ctx.arc(Math.sin(time * 11) * 2, Math.cos(time * 9) * 2, h.r * 0.28 * flick, 0, Math.PI * 2);
         ctx.fill();
 
+        // Rising animated embers
+        for (let k = 0; k < 3; k++) {
+          const p = (time * 0.9 + k * 0.33 + h.x * 0.01) % 1;
+          const ex = Math.sin(time * 4 + k * 2.4) * (h.r * 0.35);
+          const ey = -p * (h.r * 0.95);
+          ctx.fillStyle = `rgba(255, 212, 102, ${(1 - p) * 0.85})`;
+          ctx.beginPath();
+          ctx.arc(ex, ey, 2.2 * (1 - p * 0.5), 0, Math.PI * 2);
+          ctx.fill();
+        }
+
         ctx.font = 'bold 8.5px "Cascadia Code", Consolas, monospace';
         ctx.textAlign = 'center';
         ctx.fillStyle = 'rgba(255, 224, 175, 0.85)';
@@ -441,6 +452,18 @@
           ctx.fill();
         }
         ctx.restore();
+
+        // Animated pulsing toxic bubbles
+        for (let k = 0; k < 4; k++) {
+          const ph = (time * 0.65 + k * 0.25 + h.x * 0.02) % 1;
+          const ba = k * 1.65 + Math.sin(time * 0.7 + k) * 0.4;
+          const br = h.r * (0.2 + ph * 0.42);
+          ctx.strokeStyle = `rgba(255, 165, 175, ${(1 - ph) * 0.65})`;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.arc(Math.cos(ba) * br, Math.sin(ba) * br, 2 + ph * 5.5, 0, Math.PI * 2);
+          ctx.stroke();
+        }
 
         ctx.font = 'bold 9px "Cascadia Code", Consolas, monospace';
         ctx.textAlign = 'center';
@@ -808,6 +831,20 @@
       ctx.fill();
 
       if (n.type === 'hub') {
+        // Subtle sweeping radar cone around ALPHA Hub
+        ctx.save();
+        ctx.rotate(time * 1.4);
+        const sweep = ctx.createRadialGradient(0, 0, r * 0.5, 0, 0, r * 2.55);
+        sweep.addColorStop(0, 'rgba(255, 185, 85, 0.22)');
+        sweep.addColorStop(1, 'rgba(255, 185, 85, 0)');
+        ctx.fillStyle = sweep;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, r * 2.55, -0.45, 0.06);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
         ctx.fillStyle = '#2c251d';
         ctx.strokeStyle = '#ffaa3b';
         ctx.lineWidth = 3.5;
@@ -854,6 +891,13 @@
         ctx.stroke();
 
         this._drawShelterIcon(ctx, n.icon, powered ? '#e0fff6' : '#ffcf86');
+
+        // Twinkling status beacon on top corner of shelter
+        const beaconOn = powered ? true : Math.sin(time * 5 + n.x) > -0.15;
+        ctx.fillStyle = powered ? '#38f2c2' : beaconOn ? '#ffaa3b' : '#4b3a28';
+        ctx.beginPath();
+        ctx.arc(0, -r + 5, 3.2, 0, Math.PI * 2);
+        ctx.fill();
       }
 
       // Label

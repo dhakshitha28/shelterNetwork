@@ -181,6 +181,20 @@
 
       $('sectorCode').textContent = levelData.code;
       $('sectorName').textContent = levelData.name;
+      // Render 5-level progression pips indicator
+      const pipsEl = $('levelPips');
+      if (levelData.isProcedural) {
+        pipsEl.innerHTML = '';
+      } else {
+        pipsEl.innerHTML = L.LEVELS.map((lv) => {
+          const cls = lv.id === levelData.id
+            ? 'active'
+            : this.save.levels[lv.id]
+            ? 'done'
+            : '';
+          return `<span class="level-pip ${cls}"></span>`;
+        }).join('');
+      }
       this._updateHUD();
       this._showToast(levelData.instruction || 'Drag from ALPHA Hub to connect every shelter!', 'normal', levelData.tutorial ? 5.5 : 3.0);
     }
@@ -198,6 +212,10 @@
 
       $('levelsBtn').addEventListener('click', () => this._openLevelsModal());
       $('sectorsHudBtn').addEventListener('click', () => this._openLevelsModal());
+      $('howBtn').addEventListener('click', () => this._openHowModal());
+      $('howHudBtn').addEventListener('click', () => this._openHowModal());
+      $('closeHowBtn').addEventListener('click', () => this._closeHowModal());
+      $('howStartBtn').addEventListener('click', () => this._closeHowModal());
       $('closeLevelsBtn').addEventListener('click', () => {
         $('levelsModal').classList.add('hidden');
         if (this.mode === 'paused') this.mode = 'playing';
@@ -298,8 +316,28 @@
 
       $('unlockAllBtn').textContent = this.save.unlockAll ? 'RELOCK PROGRESS' : 'UNLOCK ALL';
       $('levelsModal').classList.remove('hidden');
+      $('howModal').classList.add('hidden');
       $('endModal').classList.add('hidden');
       $('pauseModal').classList.add('hidden');
+    }
+
+    _openHowModal() {
+      this.sound.unlock();
+      this.howWasPlaying = (this.mode === 'playing');
+      if (this.mode === 'playing') this.mode = 'paused';
+      this.drawing = null;
+      this.sound.setDrawTone(false);
+      $('howModal').classList.remove('hidden');
+      $('levelsModal').classList.add('hidden');
+      $('pauseModal').classList.add('hidden');
+    }
+
+    _closeHowModal() {
+      $('howModal').classList.add('hidden');
+      if (this.howWasPlaying) {
+        this.howWasPlaying = false;
+        this.mode = 'playing';
+      }
     }
 
     _returnToTitle() {
@@ -310,6 +348,7 @@
       $('pauseModal').classList.add('hidden');
       $('endModal').classList.add('hidden');
       $('levelsModal').classList.add('hidden');
+      $('howModal').classList.add('hidden');
       $('titleOverlay').classList.remove('hidden');
       this._loadPreviewScene();
       this.renderer.setBoardSize(L.BOARD_W, L.BOARD_H);
@@ -339,12 +378,15 @@
           if (k === 'escape') this.setPaused(true);
           else if (k === 'z') this.undoPath();
           else if (k === 'c') this.clearPaths();
+          else if (k === '?' || k === 'h') this._openHowModal();
           else if (k === 'r') {
             if (this.level.isProcedural) this.startProcedural(this.proceduralTier);
             else this.startLevel(this.levelIndex);
           }
         } else if (this.mode === 'paused' && k === 'escape') {
-          if (!$('levelsModal').classList.contains('hidden')) {
+          if (!$('howModal').classList.contains('hidden')) {
+            this._closeHowModal();
+          } else if (!$('levelsModal').classList.contains('hidden')) {
             $('levelsModal').classList.add('hidden');
             this.mode = 'playing';
           } else {
@@ -699,6 +741,8 @@
           this._persistSave();
         }
 
+        $('endCard').className = 'modal-card narrow victory';
+        $('endEmblem').textContent = '✓';
         $('endKicker').textContent = this.level.isFinal
           ? 'CAMPAIGN COMPLETE'
           : `${this.level.code} STABILIZED`;
@@ -716,9 +760,11 @@
 
         $('endPrimaryBtn').textContent = this.level.isProcedural
           ? 'NEXT PROCEDURAL'
-          : (this.levelIndex + 1 < L.LEVELS.length ? 'NEXT SECTOR' : 'PROCEDURAL MODE');
+          : (this.levelIndex + 1 < L.LEVELS.length ? 'NEXT LEVEL' : 'PROCEDURAL MODE');
       } else {
         this.sound.fail();
+        $('endCard').className = 'modal-card narrow gameover';
+        $('endEmblem').textContent = '!';
         $('endKicker').textContent = 'WHITEOUT ARRIVED';
         $('endTitle').textContent = 'GAME OVER';
         $('endReason').textContent = `${this.net.linkedShelters} of ${this.net.totalShelters} shelters were reached before zero.`;
