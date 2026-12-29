@@ -85,9 +85,45 @@
       </div>
     </div>
 
-    <!-- Temporary Phase 3 top-right menu button while previewing arena -->
-    <button id="backToMenuBtn" type="button" class="corner-menu-btn hidden">☰ MENU</button>
-    <div id="phase-badge">PHASE 3 READY • MAIN MENU &amp; UI</div>
+    <!-- ACTIVE GAME HUD (Phase 4) -->
+    <header id="gameHud" class="hud hidden" aria-label="Game status HUD">
+      <!-- Top-Left: Level Indicator & Stability Meter -->
+      <div class="hud-panel hud-left">
+        <div class="hud-kicker" id="hudLevelCode">LEVEL 1</div>
+        <div class="hud-level-name" id="hudLevelName">SINGLE BASIN LOCK</div>
+        <div class="meter-row">
+          <span class="meter-label">STABILITY</span>
+          <b id="hudStabilityVal">100%</b>
+        </div>
+        <div class="meter-track">
+          <div id="hudStabilityBar" class="meter-fill cyan"></div>
+        </div>
+      </div>
+
+      <!-- Top-Center: Timer & Barrier Phase Indicator -->
+      <div class="hud-panel hud-center">
+        <div class="hud-timer" id="hudTimer">01:00</div>
+        <div class="barrier-pill cyan" id="hudBarrier">
+          <span class="barrier-dot" id="hudBarrierDot"></span>
+          <span id="hudBarrierLabel">BARRIER: CYAN</span>
+        </div>
+      </div>
+
+      <!-- Top-Right: Score & Action Buttons -->
+      <div class="hud-panel hud-right">
+        <div class="score-line">
+          <span class="meter-label">SCORE</span>
+          <b id="hudScore">0</b>
+        </div>
+        <div class="hud-btn-row">
+          <button id="hudPauseBtn" type="button" class="hud-btn" title="Pause / Resume">⏸ PAUSE</button>
+          <button id="hudRestartBtn" type="button" class="hud-btn" title="Restart Level">↻</button>
+          <button id="backToMenuBtn" type="button" class="hud-btn" title="Main Menu">☰</button>
+        </div>
+      </div>
+    </header>
+
+    <div id="phase-badge">PHASE 4 READY • GAME HUD</div>
   </div>
 
   <script src="js/environment.js"></script>

@@ -1,4 +1,4 @@
-/* Delta Aqueduct Gyroscope - Phase 3: Main Loop + Menu & UI Integration */
+/* Delta Aqueduct Gyroscope - Phase 4: Main Loop, Menu & Game HUD */
 (function (global) {
   'use strict';
 
@@ -9,8 +9,13 @@
 
   const state = {
     mode: 'menu', // 'menu' | 'playing'
+    paused: false,
     currentLevel: 1,
     time: 0,
+    timeLeft: 60,
+    score: 0,
+    stability: 100,
+    barrierPhase: 'cyan', // 'cyan' | 'amber' | 'red'
     dpr: 1,
     platforms: Env.createDefaultPlatforms(),
     view: { width: WORLD_W, height: WORLD_H, scale: 1, offsetX: 0, offsetY: 0 },
@@ -19,7 +24,6 @@
   const canvas = document.getElementById('gameCanvas');
   const ctx = canvas.getContext('2d');
 
-  // Switch preview platforms cleanly when switching between Level 1 & Level 2
   function buildPlatformsForLevel(levelNum) {
     if (levelNum === 2) {
       return [
@@ -30,15 +34,31 @@
     return Env.createDefaultPlatforms();
   }
 
+  function startLevel(levelNum) {
+    const info = UIModule.LEVEL_INFO[levelNum] || UIModule.LEVEL_INFO[1];
+    state.currentLevel = levelNum;
+    state.platforms = buildPlatformsForLevel(levelNum);
+    state.mode = 'playing';
+    state.paused = false;
+    state.timeLeft = info.timeLimit;
+    state.score = 0;
+    state.stability = 100;
+    state.barrierPhase = 'cyan';
+    ui.hideMainMenu();
+    ui.updateHud(state);
+  }
+
   const ui = UIModule.createUI({
-    onStartLevel: (levelNum) => {
-      state.currentLevel = levelNum;
-      state.platforms = buildPlatformsForLevel(levelNum);
-      state.mode = 'playing';
-      ui.hideMainMenu();
+    onStartLevel: startLevel,
+    onRestartLevel: () => startLevel(state.currentLevel),
+    onTogglePause: () => {
+      if (state.mode !== 'playing') return;
+      state.paused = !state.paused;
+      ui.updateHud(state);
     },
     onReturnToMenu: () => {
       state.mode = 'menu';
+      state.paused = false;
       ui.showMainMenu();
     },
   });
@@ -90,7 +110,14 @@
   function gameLoop(now) {
     const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
     lastTime = now;
-    state.time += dt;
+
+    if (!state.paused) {
+      state.time += dt;
+      if (state.mode === 'playing') {
+        state.timeLeft = Math.max(0, state.timeLeft - dt);
+        ui.updateHud(state);
+      }
+    }
 
     drawFrame();
     requestAnimationFrame(gameLoop);
