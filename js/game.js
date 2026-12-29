@@ -181,7 +181,7 @@
       $('sectorCode').textContent = levelData.code;
       $('sectorName').textContent = levelData.name;
       this._updateHUD();
-      this._showToast('Drag from ALPHA Hub to connect every shelter!', 'normal', 2.8);
+      this._showToast(levelData.instruction || 'Drag from ALPHA Hub to connect every shelter!', 'normal', levelData.tutorial ? 5.5 : 3.0);
     }
 
     _bindUI() {
@@ -267,7 +267,7 @@
         const unlocked = this._isLevelUnlocked(idx);
         const stars = rec ? rec.stars : 0;
         const bestScore = rec && rec.bestScore ? rec.bestScore : 0;
-        const shelters = lv.nodes.filter((n) => n.type === 'shelter').length;
+        const shelters = lv.nodes.filter((n) => n.type === 'shelter' || n.type === 'hub').length;
         const badge = rec
           ? '<span class="st-badge done">DONE</span>'
           : idx === firstUncleared && unlocked

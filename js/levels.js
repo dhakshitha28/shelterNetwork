@@ -1,4 +1,4 @@
-/* Shelter Network - Handcrafted Survival Puzzle Sectors & Procedural Generator */
+/* Shelter Network - 5 Escalating Playable Levels + Procedural Mode */
 (function (global) {
   'use strict';
 
@@ -7,249 +7,157 @@
   const NODE_R = 26;
   const RELAY_R = 16;
 
-  // All interactive coordinates live safely in x:[90..1010], y:[145..585]
-  // to stay 100% clear of the top HUD and bottom legend.
+  // All interactive coordinates stay safely in x:[110..990], y:[165..555]
+  // to stay clear of the top HUD and bottom legend.
   const LEVELS = [
+    // LEVEL 1: Basic shelter connection (2 shelters, static obstacles only, simple guide)
     {
       id: 1,
-      code: 'SECTOR 01',
-      name: 'FIRST LIGHT',
-      timeLimit: 55,
-      cableBudget: 1020,
+      code: 'LEVEL 1',
+      name: 'BASIC CONNECTION',
+      timeLimit: 60,
+      cableBudget: 900,
       tutorial: true,
+      instruction: 'Drag from ALPHA, curve around the rock ridges, and connect to BETA.',
       nodes: [
-        { id: 'hub', type: 'hub', name: 'ALPHA', x: 210, y: 365 },
-        { id: 's1', type: 'shelter', icon: 'med', name: 'MED-1', x: 560, y: 270 },
-        { id: 's2', type: 'shelter', icon: 'bio', name: 'BIO-2', x: 870, y: 425 },
+        { id: 'hub', type: 'hub', name: 'ALPHA', x: 220, y: 365 },
+        { id: 's1', type: 'shelter', icon: 'home', name: 'BETA', x: 870, y: 365 },
       ],
       hazards: [
-        { kind: 'rock', x: 410, y: 390, r: 54 },
-        { kind: 'rock', x: 725, y: 265, r: 48 },
+        { kind: 'rock', x: 465, y: 365, r: 58 },
+        { kind: 'rock', x: 675, y: 455, r: 46 },
       ],
       zones: [],
       movers: [],
-      caches: [
-        { id: 'c1', x: 700, y: 430, bonusType: 'time', amount: 8 },
-      ],
+      caches: [],
     },
+
+    // LEVEL 2: Dangerous toxic zones & branching to 3 shelters
     {
       id: 2,
-      code: 'SECTOR 02',
-      name: 'DEADFALL',
-      timeLimit: 64,
-      cableBudget: 1420,
+      code: 'LEVEL 2',
+      name: 'TOXIC OUTSKIRTS',
+      timeLimit: 65,
+      cableBudget: 1260,
+      instruction: 'Connect both outposts while avoiding toxic clouds and ridges.',
       nodes: [
-        { id: 'hub', type: 'hub', name: 'ALPHA', x: 185, y: 370 },
-        { id: 's1', type: 'shelter', icon: 'hydro', name: 'HYDRO', x: 485, y: 215 },
-        { id: 's2', type: 'shelter', icon: 'med', name: 'MED', x: 590, y: 505 },
-        { id: 's3', type: 'shelter', icon: 'comms', name: 'COMMS', x: 900, y: 345 },
+        { id: 'hub', type: 'hub', name: 'ALPHA', x: 185, y: 365 },
+        { id: 's1', type: 'shelter', icon: 'med', name: 'MED', x: 560, y: 215 },
+        { id: 's2', type: 'shelter', icon: 'bio', name: 'BIO', x: 890, y: 445 },
       ],
       hazards: [
-        { kind: 'toxic', x: 380, y: 355, r: 56 },
-        { kind: 'rock', x: 645, y: 335, r: 46 },
-        { kind: 'toxic', x: 790, y: 485, r: 48 },
+        { kind: 'rock', x: 375, y: 325, r: 50 },
+        { kind: 'toxic', x: 575, y: 410, r: 58 },
+        { kind: 'toxic', x: 765, y: 255, r: 48 },
       ],
       zones: [],
       movers: [],
       caches: [
-        { id: 'c1', x: 730, y: 210, bonusType: 'time', amount: 8 },
+        { id: 'c1', x: 390, y: 500, bonusType: 'time', amount: 8 },
       ],
     },
+
+    // LEVEL 3: Relay branching, 4 shelters & tighter safe corridors
     {
       id: 3,
-      code: 'SECTOR 03',
-      name: 'RELAY RIDGE',
-      timeLimit: 68,
-      cableBudget: 1760,
+      code: 'LEVEL 3',
+      name: 'RELAY CANYON',
+      timeLimit: 72,
+      cableBudget: 1680,
+      instruction: 'Branch paths through Relay R-01 to save cable and reach every shelter.',
       nodes: [
-        { id: 'hub', type: 'hub', name: 'ALPHA', x: 165, y: 515 },
-        { id: 'r1', type: 'relay', name: 'R-01', x: 530, y: 365 },
-        { id: 's1', type: 'shelter', icon: 'bio', name: 'BIO-1', x: 370, y: 200 },
-        { id: 's2', type: 'shelter', icon: 'power', name: 'SOLAR', x: 860, y: 205 },
-        { id: 's3', type: 'shelter', icon: 'home', name: 'HAB-3', x: 900, y: 510 },
+        { id: 'hub', type: 'hub', name: 'ALPHA', x: 165, y: 510 },
+        { id: 'r1', type: 'relay', name: 'R-01', x: 540, y: 365 },
+        { id: 's1', type: 'shelter', icon: 'bio', name: 'BIO', x: 365, y: 200 },
+        { id: 's2', type: 'shelter', icon: 'power', name: 'SOLAR', x: 880, y: 205 },
+        { id: 's3', type: 'shelter', icon: 'home', name: 'HAB', x: 905, y: 515 },
       ],
       hazards: [
-        { kind: 'rock', x: 325, y: 395, r: 54 },
-        { kind: 'toxic', x: 615, y: 215, r: 52 },
-        { kind: 'rock', x: 705, y: 440, r: 50 },
-        { kind: 'toxic', x: 520, y: 540, r: 44 },
+        { kind: 'rock', x: 325, y: 395, r: 52 },
+        { kind: 'toxic', x: 625, y: 215, r: 50 },
+        { kind: 'rock', x: 715, y: 445, r: 48 },
+        { kind: 'toxic', x: 525, y: 540, r: 42 },
       ],
       zones: [],
       movers: [],
       caches: [
-        { id: 'c1', x: 420, y: 510, bonusType: 'cable', amount: 160 },
+        { id: 'c1', x: 420, y: 515, bonusType: 'cable', amount: 160 },
         { id: 'c2', x: 785, y: 335, bonusType: 'time', amount: 8 },
       ],
     },
+
+    // LEVEL 4: Moving blizzard storms & timing (5 shelters)
     {
       id: 4,
-      code: 'SECTOR 04',
-      name: 'CROSSWIND',
-      timeLimit: 74,
-      cableBudget: 1860,
+      code: 'LEVEL 4',
+      name: 'MOVING STORM',
+      timeLimit: 78,
+      cableBudget: 1900,
+      instruction: 'Time your path carefully to slip past moving storm cells!',
       nodes: [
         { id: 'hub', type: 'hub', name: 'ALPHA', x: 550, y: 365 },
-        { id: 's1', type: 'shelter', icon: 'med', name: 'MED', x: 195, y: 225 },
-        { id: 's2', type: 'shelter', icon: 'hydro', name: 'HYDRO', x: 205, y: 520 },
-        { id: 's3', type: 'shelter', icon: 'bio', name: 'BIO', x: 905, y: 225 },
-        { id: 's4', type: 'shelter', icon: 'comms', name: 'COMMS', x: 905, y: 515 },
+        { id: 's1', type: 'shelter', icon: 'med', name: 'MED', x: 190, y: 220 },
+        { id: 's2', type: 'shelter', icon: 'hydro', name: 'HYDRO', x: 195, y: 520 },
+        { id: 's3', type: 'shelter', icon: 'bio', name: 'BIO', x: 905, y: 220 },
+        { id: 's4', type: 'shelter', icon: 'comms', name: 'COMMS', x: 905, y: 520 },
       ],
       hazards: [
         { kind: 'rock', x: 380, y: 370, r: 48 },
-        { kind: 'rock', x: 725, y: 370, r: 48 },
+        { kind: 'rock', x: 720, y: 370, r: 48 },
         { kind: 'toxic', x: 550, y: 185, r: 44 },
       ],
       zones: [],
       movers: [
-        { kind: 'storm', x1: 315, y1: 190, x2: 315, y2: 545, r: 34, speed: 0.34, phase: 0 },
-        { kind: 'storm', x1: 790, y1: 545, x2: 790, y2: 190, r: 34, speed: 0.34, phase: 0.5 },
+        { kind: 'storm', x1: 308, y1: 190, x2: 308, y2: 545, r: 32, speed: 0.34, phase: 0 },
+        { kind: 'storm', x1: 792, y1: 545, x2: 792, y2: 190, r: 32, speed: 0.34, phase: 0.5 },
       ],
       caches: [
         { id: 'c1', x: 550, y: 540, bonusType: 'time', amount: 10 },
       ],
     },
+
+    // LEVEL 5: Grand finale combining every hazard, thin ice, storms & drones
     {
       id: 5,
-      code: 'SECTOR 05',
-      name: 'REDLINE',
-      timeLimit: 78,
-      cableBudget: 1860,
-      nodes: [
-        { id: 'hub', type: 'hub', name: 'ALPHA', x: 160, y: 365 },
-        { id: 'r1', type: 'relay', name: 'R-01', x: 465, y: 365 },
-        { id: 's1', type: 'shelter', icon: 'power', name: 'SOLAR', x: 370, y: 185 },
-        { id: 's2', type: 'shelter', icon: 'home', name: 'HAB-2', x: 430, y: 545 },
-        { id: 's3', type: 'shelter', icon: 'med', name: 'MED', x: 795, y: 205 },
-        { id: 's4', type: 'shelter', icon: 'comms', name: 'RELAY', x: 925, y: 495 },
-      ],
-      hazards: [
-        { kind: 'toxic', x: 295, y: 310, r: 44 },
-        { kind: 'rock', x: 615, y: 280, r: 46 },
-        { kind: 'toxic', x: 675, y: 470, r: 52 },
-        { kind: 'rock', x: 840, y: 360, r: 42 },
-      ],
-      zones: [
-        { kind: 'ice', x: 560, y: 420, rx: 95, ry: 48, rot: -0.25 },
-      ],
-      movers: [
-        { kind: 'drone', x1: 500, y1: 180, x2: 700, y2: 180, r: 26, speed: 0.48, phase: 0.1 },
-        { kind: 'storm', x1: 265, y1: 445, x2: 495, y2: 445, r: 26, speed: 0.38, phase: 0.4 },
-      ],
-      caches: [
-        { id: 'c1', x: 640, y: 185, bonusType: 'time', amount: 8 },
-        { id: 'c2', x: 245, y: 515, bonusType: 'cable', amount: 180 },
-      ],
-    },
-    {
-      id: 6,
-      code: 'SECTOR 06',
-      name: 'SHATTERED BASIN',
-      timeLimit: 84,
-      cableBudget: 2320,
-      nodes: [
-        { id: 'hub', type: 'hub', name: 'ALPHA', x: 165, y: 225 },
-        { id: 's1', type: 'shelter', icon: 'hydro', name: 'HYDRO', x: 185, y: 525 },
-        { id: 's2', type: 'shelter', icon: 'bio', name: 'BIO', x: 535, y: 190 },
-        { id: 's3', type: 'shelter', icon: 'home', name: 'HAB-3', x: 560, y: 540 },
-        { id: 's4', type: 'shelter', icon: 'med', name: 'MED', x: 905, y: 205 },
-        { id: 's5', type: 'shelter', icon: 'power', name: 'GRID', x: 910, y: 520 },
-      ],
-      hazards: [
-        { kind: 'rock', x: 360, y: 375, r: 54 },
-        { kind: 'toxic', x: 745, y: 360, r: 58 },
-        { kind: 'rock', x: 345, y: 195, r: 34 },
-        { kind: 'toxic', x: 715, y: 185, r: 36 },
-      ],
-      zones: [
-        { kind: 'ice', x: 550, y: 365, rx: 120, ry: 72, rot: 0.1 },
-      ],
-      movers: [
-        { kind: 'storm', x1: 545, y1: 270, x2: 545, y2: 465, r: 28, speed: 0.42, phase: 0 },
-      ],
-      caches: [
-        { id: 'c1', x: 375, y: 535, bonusType: 'time', amount: 8 },
-        { id: 'c2', x: 935, y: 360, bonusType: 'time', amount: 10 },
-      ],
-    },
-    {
-      id: 7,
-      code: 'SECTOR 07',
-      name: 'WHITEOUT CORRIDOR',
-      timeLimit: 90,
-      cableBudget: 2340,
-      nodes: [
-        { id: 'hub', type: 'hub', name: 'ALPHA', x: 550, y: 530 },
-        { id: 'r1', type: 'relay', name: 'R-W', x: 325, y: 350 },
-        { id: 'r2', type: 'relay', name: 'R-E', x: 775, y: 350 },
-        { id: 's1', type: 'shelter', icon: 'home', name: 'HAB-1', x: 165, y: 510 },
-        { id: 's2', type: 'shelter', icon: 'med', name: 'MED', x: 175, y: 205 },
-        { id: 's3', type: 'shelter', icon: 'comms', name: 'TOWER', x: 550, y: 175 },
-        { id: 's4', type: 'shelter', icon: 'bio', name: 'BIO', x: 925, y: 205 },
-        { id: 's5', type: 'shelter', icon: 'hydro', name: 'HYDRO', x: 925, y: 510 },
-      ],
-      hazards: [
-        { kind: 'toxic', x: 370, y: 495, r: 42 },
-        { kind: 'toxic', x: 730, y: 495, r: 42 },
-        { kind: 'rock', x: 550, y: 350, r: 58 },
-        { kind: 'rock', x: 370, y: 205, r: 38 },
-        { kind: 'rock', x: 730, y: 205, r: 38 },
-      ],
-      zones: [
-        { kind: 'ice', x: 205, y: 355, rx: 62, ry: 80, rot: 0 },
-        { kind: 'ice', x: 895, y: 355, rx: 62, ry: 80, rot: 0 },
-      ],
-      movers: [
-        { kind: 'drone', x1: 430, y1: 255, x2: 670, y2: 255, r: 24, speed: 0.56, phase: 0 },
-        { kind: 'storm', x1: 240, y1: 430, x2: 445, y2: 430, r: 24, speed: 0.38, phase: 0.3 },
-        { kind: 'storm', x1: 860, y1: 430, x2: 655, y2: 430, r: 24, speed: 0.38, phase: 0.8 },
-      ],
-      caches: [
-        { id: 'c1', x: 465, y: 175, bonusType: 'time', amount: 8 },
-        { id: 'c2', x: 635, y: 175, bonusType: 'cable', amount: 180 },
-      ],
-    },
-    {
-      id: 8,
-      code: 'SECTOR 08',
+      code: 'LEVEL 5',
       name: 'ZERO HOUR',
-      timeLimit: 98,
-      cableBudget: 2480,
+      timeLimit: 92,
+      cableBudget: 2350,
+      instruction: 'All hazards active — link all shelters before the whiteout hits!',
       nodes: [
-        { id: 'hub', type: 'hub', name: 'CORE', x: 550, y: 365 },
-        { id: 'r1', type: 'relay', name: 'R-N', x: 550, y: 185 },
-        { id: 'r2', type: 'relay', name: 'R-S', x: 550, y: 545 },
-        { id: 's1', type: 'shelter', icon: 'med', name: 'MED', x: 165, y: 195 },
-        { id: 's2', type: 'shelter', icon: 'hydro', name: 'HYDRO', x: 150, y: 365 },
-        { id: 's3', type: 'shelter', icon: 'home', name: 'HAB-1', x: 170, y: 535 },
-        { id: 's4', type: 'shelter', icon: 'bio', name: 'BIO', x: 935, y: 195 },
-        { id: 's5', type: 'shelter', icon: 'power', name: 'SOLAR', x: 950, y: 365 },
-        { id: 's6', type: 'shelter', icon: 'comms', name: 'ARRAY', x: 930, y: 535 },
+        { id: 'hub', type: 'hub', name: 'ALPHA', x: 550, y: 365 },
+        { id: 'r1', type: 'relay', name: 'R-01', x: 550, y: 190 },
+        { id: 's1', type: 'shelter', icon: 'med', name: 'MED', x: 165, y: 205 },
+        { id: 's2', type: 'shelter', icon: 'hydro', name: 'HYDRO', x: 165, y: 515 },
+        { id: 's3', type: 'shelter', icon: 'bio', name: 'BIO', x: 935, y: 205 },
+        { id: 's4', type: 'shelter', icon: 'power', name: 'SOLAR', x: 935, y: 365 },
+        { id: 's5', type: 'shelter', icon: 'comms', name: 'COMMS', x: 930, y: 525 },
       ],
       hazards: [
         { kind: 'rock', x: 355, y: 265, r: 44 },
-        { kind: 'toxic', x: 355, y: 465, r: 46 },
-        { kind: 'toxic', x: 745, y: 265, r: 46 },
-        { kind: 'rock', x: 745, y: 465, r: 44 },
+        { kind: 'toxic', x: 355, y: 470, r: 44 },
+        { kind: 'toxic', x: 745, y: 265, r: 44 },
+        { kind: 'rock', x: 745, y: 470, r: 44 },
       ],
       zones: [
-        { kind: 'ice', x: 355, y: 365, rx: 64, ry: 40, rot: 0 },
-        { kind: 'ice', x: 745, y: 365, rx: 64, ry: 40, rot: 0 },
+        { kind: 'ice', x: 355, y: 365, rx: 64, ry: 38, rot: 0 },
+        { kind: 'ice', x: 745, y: 365, rx: 64, ry: 38, rot: 0 },
       ],
       movers: [
-        { kind: 'storm', x1: 265, y1: 180, x2: 265, y2: 550, r: 28, speed: 0.42, phase: 0 },
-        { kind: 'storm', x1: 835, y1: 550, x2: 835, y2: 180, r: 28, speed: 0.42, phase: 0.5 },
-        { kind: 'drone', x1: 425, y1: 260, x2: 675, y2: 260, r: 22, speed: 0.58, phase: 0.2 },
-        { kind: 'drone', x1: 675, y1: 470, x2: 425, y2: 470, r: 22, speed: 0.58, phase: 0.7 },
+        { kind: 'storm', x1: 262, y1: 185, x2: 262, y2: 545, r: 28, speed: 0.38, phase: 0 },
+        { kind: 'storm', x1: 838, y1: 545, x2: 838, y2: 185, r: 28, speed: 0.38, phase: 0.5 },
+        { kind: 'drone', x1: 425, y1: 260, x2: 675, y2: 260, r: 22, speed: 0.52, phase: 0.2 },
+        { kind: 'drone', x1: 675, y1: 475, x2: 425, y2: 475, r: 22, speed: 0.52, phase: 0.7 },
       ],
       caches: [
-        { id: 'c1', x: 420, y: 365, bonusType: 'time', amount: 10 },
-        { id: 'c2', x: 680, y: 365, bonusType: 'time', amount: 10 },
-        { id: 'c3', x: 550, y: 270, bonusType: 'cable', amount: 180 },
+        { id: 'c1', x: 422, y: 365, bonusType: 'time', amount: 10 },
+        { id: 'c2', x: 678, y: 365, bonusType: 'time', amount: 10 },
+        { id: 'c3', x: 550, y: 535, bonusType: 'cable', amount: 180 },
       ],
     },
   ];
 
-  // Procedural Sector Generator (guarantees wide clearances around all nodes!)
+  // Procedural bonus mode after the 5 core levels
   function generateProceduralSector(tier) {
     const t = Math.max(1, tier || 1);
     const shelterCount = Math.min(6, 3 + Math.floor((t - 1) / 2));
@@ -287,7 +195,6 @@
       });
     }
 
-    // Optional relay node for larger grids
     if (shelterCount >= 4) {
       for (let attempt = 0; attempt < 60; attempt++) {
         const rx = 380 + Math.random() * 340;
@@ -371,7 +278,6 @@
       ? [{ kind: 'ice', x: 540 + Math.round((Math.random() - 0.5) * 160), y: 360 + Math.round((Math.random() - 0.5) * 90), rx: 90, ry: 48, rot: (Math.random() - 0.5) * 0.5 }]
       : [];
 
-    // Compute guaranteed-solvable cable budget from actual MST of generated nodes
     const inTree = new Set([nodes[0].id]);
     let mst = 0;
     while (inTree.size < nodes.length) {
@@ -390,9 +296,10 @@
 
     return {
       id: 100 + t,
-      code: `PROC-${String(t).padStart(2, '0')}`,
+      code: `BONUS ${t}`,
       name: 'LIVE SECTOR',
       isProcedural: true,
+      instruction: 'Bonus procedural grid — connect every shelter before zero!',
       timeLimit: 62 + shelterCount * 7,
       cableBudget: Math.ceil((mst * 1.48) / 20) * 20,
       nodes,

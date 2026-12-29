@@ -455,32 +455,55 @@
       const b = level.nodes[1];
       if (!a || !b) return;
       ctx.save();
-      ctx.strokeStyle = 'rgba(56, 242, 194, 0.38)';
-      ctx.lineWidth = 3;
+
+      // Smooth safe arc curving cleanly ABOVE the two static rock ridges
+      const cx = (a.x + b.x) * 0.5;
+      const cy = 148;
+      ctx.strokeStyle = 'rgba(56, 242, 194, 0.48)';
+      ctx.lineWidth = 3.2;
       ctx.setLineDash([10, 12]);
-      ctx.lineDashOffset = -time * 42;
+      ctx.lineDashOffset = -time * 48;
       ctx.beginPath();
       ctx.moveTo(a.x, a.y);
-      ctx.quadraticCurveTo((a.x + b.x) * 0.5, a.y - 105, b.x, b.y);
+      ctx.quadraticCurveTo(cx, cy, b.x, b.y);
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Animated drag dot
-      const t = (time * 0.52) % 1;
+      // Animated guiding dot along the safe path
+      const t = (time * 0.48) % 1;
       const u = 1 - t;
-      const cx = (a.x + b.x) * 0.5;
-      const cy = a.y - 105;
       const px = u * u * a.x + 2 * u * t * cx + t * t * b.x;
       const py = u * u * a.y + 2 * u * t * cy + t * t * b.y;
-      ctx.fillStyle = '#38f2c2';
+      ctx.fillStyle = '#e2fff7';
+      ctx.strokeStyle = '#38f2c2';
+      ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.arc(px, py, 6.5, 0, Math.PI * 2);
+      ctx.arc(px, py, 7, 0, Math.PI * 2);
       ctx.fill();
+      ctx.stroke();
 
-      ctx.font = 'bold 11px "Cascadia Code", Consolas, monospace';
-      ctx.textAlign = 'center';
-      ctx.fillStyle = 'rgba(180, 255, 232, 0.85)';
-      ctx.fillText('DRAG SAFE PATH AROUND RIDGES', cx, a.y - 78);
+      // Simple clear 3-step visual instructions
+      const drawStep = (x, y, text, color) => {
+        ctx.font = 'bold 11px "Cascadia Code", Consolas, monospace';
+        const w = ctx.measureText(text).width + 16;
+        ctx.fillStyle = 'rgba(9, 16, 24, 0.88)';
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(x - w / 2, y - 12, w, 22, 6) : ctx.rect(x - w / 2, y - 12, w, 22);
+        ctx.fill();
+        ctx.stroke();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = color;
+        ctx.fillText(text, x, y - 1);
+        ctx.textBaseline = 'alphabetic';
+      };
+
+      drawStep(a.x, a.y - 54, '1. DRAG FROM ALPHA', '#ffcf86');
+      drawStep(cx, 206, '2. CURVE AROUND OBSTACLES', '#38f2c2');
+      drawStep(b.x, b.y - 54, '3. DROP ON BETA', '#9effe5');
+
       ctx.restore();
     }
 
